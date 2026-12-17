@@ -24,4 +24,15 @@ public class PlayerHealth : MonoBehaviour
             Destroy(gameObject); // Destroy the game object if health is zero or below
         }
     }
+    public void TakeDamage(int amount)
+    {
+        health -= amount;
+        Debug.Log("Player health: " + health);
+
+        if (health <= 0)
+        {
+            Debug.Log("Player died");
+            // Add your death/respawn/game over logic here
+        }
+    }
 }

@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections;
+using System;
 
 public class EnemyHealth : MonoBehaviour
 {
@@ -8,6 +9,8 @@ public class EnemyHealth : MonoBehaviour
 
     private Renderer[] enemyRenderers;
     private Color[] originalColors;
+
+    public event Action<EnemyHealth> OnDied;
 
     private void Start()
     {
@@ -32,6 +35,7 @@ public class EnemyHealth : MonoBehaviour
 
         if (Health <= 0)
         {
+            OnDied?.Invoke(this);
             Debug.Log("Enemy was killed!");
             Destroy(gameObject);
         }

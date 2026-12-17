@@ -1,46 +1,59 @@
 using UnityEngine;
+using UnityEngine.AI;
 
 public class EnemyFollow : MonoBehaviour
 {
-    [SerializeField] private float speed = 3f;
+    public Transform target;
+    public Animator animator;
 
-    private Transform player;
-    private CharacterController characterController;
+    public float attackRange = 2f;      // slightly larger than the agent's Stopping Distance
+    public float attackCooldown = 1.5f; // seconds between jabs
 
-    private void Start()
+    public Collider handHitbox;         // the sphere collider on the hand
+    public EnemyHitbox hitboxScript;    // the EnemyHitbox script on the hand
+
+    private NavMeshAgent agent;
+    private float nextAttackTime = 0f;
+
+    void Start()
     {
-        characterController = GetComponent<CharacterController>();
+        agent = GetComponent<NavMeshAgent>();
+        if (target == null)
+            target = GameObject.FindWithTag("Player").transform;
+    }
 
-        GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+    void Update()
+    {
+        float distance = Vector3.Distance(transform.position, target.position);
 
-        if (playerObject != null)
+        agent.SetDestination(target.position);
+        animator.SetFloat("Speed", agent.velocity.magnitude);
+
+        // Face the player when in range
+        if (distance <= attackRange)
         {
-            player = playerObject.transform;
+            Vector3 look = target.position - transform.position;
+            look.y = 0;
+            if (look != Vector3.zero)
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(look), 10f * Time.deltaTime);
         }
-        else
+
+        if (distance <= attackRange && Time.time >= nextAttackTime)
         {
-            Debug.LogError("Player was not found! Make sure your player is tagged Player.");
+            animator.SetTrigger("Jab");
+            nextAttackTime = Time.time + attackCooldown;
         }
     }
 
-    private void Update()
+    // Called by Animation Events on the jab clip
+    public void EnableHitbox()
     {
-        if (player == null)
-            return;
+        hitboxScript.ResetHit();
+        handHitbox.enabled = true;
+    }
 
-        Vector3 direction = player.position - transform.position;
-
-        // Don't make the enemy move up/down toward the player
-        direction.y = 0;
-
-        if (direction.magnitude > 1f)
-        {
-            direction.Normalize();
-
-            characterController.Move(direction * speed * Time.deltaTime);
-
-            // Make the enemy face the player
-            transform.rotation = Quaternion.LookRotation(direction);
-        }
+    public void DisableHitbox()
+    {
+        handHitbox.enabled = false;
     }
 }
