@@ -4,7 +4,8 @@ using System;
 
 public class EnemyHealth : MonoBehaviour
 {
-    [SerializeField] private float Health = 100f;
+    [SerializeField] public float Health = 100f;
+    [SerializeField] public float maxHealth = 100f;
     [SerializeField] private float flashTime = 0.1f;
 
     private Renderer[] enemyRenderers;
